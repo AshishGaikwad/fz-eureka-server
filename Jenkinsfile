@@ -1,7 +1,7 @@
 pipeline {
     agent {
         docker {
-            image 'maven:3.9.4-eclipse-temurin-21'
+            image 'eclipse-temurin:24-jdk'
             args '''
                 --user root
                 -v /var/run/docker.sock:/var/run/docker.sock
@@ -15,7 +15,6 @@ pipeline {
 
     environment {
         HOME = "/root"
-        MAVEN_CONFIG = "/root/.m2"
     }
 
     stages {
@@ -62,17 +61,14 @@ pipeline {
                     def imageName = sh(script: "yq '.spring.application.name' ${ymlFile}", returnStdout: true).trim()
                     def imageTag = profile
 
-                    if (!imageName) {
-                        imageName = sh(script: "mvn help:evaluate -Dexpression=project.artifactId -q -DforceStdout", returnStdout: true).trim()
-                    }
-                    if (!imageTag) {
-                        imageTag = sh(script: "mvn help:evaluate -Dexpression=project.version -q -DforceStdout", returnStdout: true).trim()
+                    if (!imageName || imageName == "null") {
+                        imageName = sh(script: "sh ./gradlew --no-daemon -q printArtifactId", returnStdout: true).trim()
                     }
                     if (!containerPort) {
                         containerPort = "7070"
                     }
 
-                    env.APP_NAME = appName ?: imageName
+                    env.APP_NAME = appName && appName != "null" ? appName : imageName
                     env.IMAGE_NAME = imageName
                     env.IMAGE_TAG = imageTag
                     env.CONTAINER_PORT = containerPort
@@ -89,8 +85,8 @@ pipeline {
         stage('Build with Jib') {
 		    steps {
 		        sh """
-		            mvn clean compile jib:dockerBuild \\
-		                -Dimage=${IMAGE_NAME}:${IMAGE_TAG}
+		            sh ./gradlew --no-daemon clean jibDockerBuild \\
+		                --image=${IMAGE_NAME}:${IMAGE_TAG}
 		        """
 		    }
 		}

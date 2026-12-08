@@ -2,19 +2,15 @@ version: "3.9"
 
 services:
   app:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: fz-eureka-server
-    ports:
-      - "7070:7070"
     environment:
-      SPRING_APPLICATION_NAME: eurekaserver
-      APP_ENV: prod
-
-      SERVER_PORT: 7070
-
-      EUREKA_CLIENT_FETCH_REGISTRY: "false"
-      EUREKA_CLIENT_REGISTER_WITH_EUREKA: "false"
-
-      EUREKA_INSTANCE_HOSTNAME: fz-eureka-server
-      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://fz-eureka-server:7070/eureka/
+      APP_ENV: ${APP_ENV:-prod}
+      JAVA_OPTS: ${JAVA_OPTS:--Xms256m -Xmx512m}
+      SERVER_PORT: ${SERVER_PORT:-7070}
+      EUREKA_INSTANCE_HOSTNAME: ${EUREKA_INSTANCE_HOSTNAME:-fz-eureka-server}
+    ports:
+      - "${HOST_PORT:-7070}:${SERVER_PORT:-7070}"
     restart: unless-stopped

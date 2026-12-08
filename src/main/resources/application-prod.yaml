@@ -1,6 +1,16 @@
 spring:
   application:
     name: eurekaserver
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://db.opfokeqxuymmpkubtesg.supabase.co:5432/postgres?sslmode=require}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+  sql:
+    init:
+      mode: never
+  liquibase:
+    enabled: ${SPRING_LIQUIBASE_ENABLED:true}
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
 
 server:
   port: 7070
@@ -12,4 +22,4 @@ eureka:
     service-url:
       defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
   instance:
-    hostname: eurekaserver
+    hostname: frrenzo.com
