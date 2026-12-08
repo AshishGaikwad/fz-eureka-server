@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-user-schema
+      author: fz-team
+      comment: Create the isolated schema owned by the User Service.
+      changes:
+        - sql:
+            sql: CREATE SCHEMA IF NOT EXISTS "user"
+      rollback:
+        - sql:
+            sql: DROP SCHEMA IF EXISTS "user"

@@ -1,0 +1,7 @@
+Frenzo Privacy Policy
+
+1. We collect profile, location, and messaging data to operate the app.
+2. We use your content to provide discovery, matching, safety, and moderation features.
+3. We may retain audit logs and safety records for legal and abuse-prevention purposes.
+4. You can delete your account from within the app, and content is purged after retention.
+5. Reported and blocked interactions are used to keep the community safe.

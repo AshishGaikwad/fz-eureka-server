@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-create-matching-schema
+      author: fz-team
+      comment: Create the isolated schema owned by the Matching Service.
+      changes:
+        - sql:
+            sql: CREATE SCHEMA IF NOT EXISTS matching
+      rollback:
+        - sql:
+            sql: DROP SCHEMA IF EXISTS matching

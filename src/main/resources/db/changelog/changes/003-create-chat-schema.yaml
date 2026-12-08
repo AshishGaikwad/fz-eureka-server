@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-chat-schema
+      author: fz-team
+      comment: Create the isolated schema owned by the Chat Service.
+      changes:
+        - sql:
+            sql: CREATE SCHEMA IF NOT EXISTS chat
+      rollback:
+        - sql:
+            sql: DROP SCHEMA IF EXISTS chat
