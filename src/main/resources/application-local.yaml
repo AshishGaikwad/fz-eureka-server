@@ -1,15 +1,25 @@
-spring :
-   application :
-     name : eurekaserver
+spring:
+  application:
+    name: eurekaserver
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://db.opfokeqxuymmpkubtesg.supabase.co:5432/postgres?sslmode=require}
+    username: ${DB_USERNAME:postgres}
+    password: Namrata1998$
+  sql:
+    init:
+      mode: never
+  liquibase:
+    enabled: ${SPRING_LIQUIBASE_ENABLED:true}
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
 
-server :
-   port : 7070	
+server:
+  port: ${SERVER_PORT:7070}
 
-eureka :
+eureka:
   client:
     fetch-registry: false
-    registerWithEureka: false
-    serviceUrl:
+    register-with-eureka: false
+    service-url:
       defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
   instance:
-    hostname : localhost
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}

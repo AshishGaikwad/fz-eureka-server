@@ -11,3 +11,7 @@ databaseChangeLog:
       file: db/changelog/changes/005-create-matching-tables.yaml
   - include:
       file: db/changelog/changes/006-create-chat-tables.yaml
+  - include:
+      file: db/changelog/changes/007-create-matching-v2-phase1-tables.yaml
+  - include:
+      file: db/changelog/changes/008-add-lowkey-postgis-location.yaml

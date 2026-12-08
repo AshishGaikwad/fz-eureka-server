@@ -36,12 +36,6 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-processResources {
-    from('../fz-liquibase-service/src/main/resources') {
-        include 'db/changelog/**'
-    }
-}
-
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
