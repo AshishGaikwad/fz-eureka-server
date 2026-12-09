@@ -1,0 +1,72 @@
+databaseChangeLog:
+  - changeSet:
+      id: 009-migrate-all-ids-to-uuid
+      author: fz-team
+      runInTransaction: true
+      comment: Destructive initial-phase migration from numeric IDs to UUID IDs across all application schemas.
+      changes:
+        - sql:
+            splitStatements: false
+            sql: |
+              CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+              DO $$
+              DECLARE
+                truncate_sql text;
+              BEGIN
+                SELECT 'TRUNCATE TABLE ' || string_agg(format('%I.%I', schemaname, tablename), ', ') || ' CASCADE'
+                  INTO truncate_sql
+                  FROM pg_tables
+                 WHERE schemaname IN ('user', 'matching', 'chat');
+                IF truncate_sql IS NOT NULL THEN
+                  EXECUTE truncate_sql;
+                END IF;
+              END $$;
+
+              DO $$
+              DECLARE
+                column_record record;
+                is_primary_key boolean;
+              BEGIN
+                FOR column_record IN
+                  SELECT c.table_schema, c.table_name, c.column_name
+                    FROM information_schema.columns c
+                   WHERE c.table_schema IN ('user', 'matching', 'chat')
+                     AND c.data_type = 'bigint'
+                LOOP
+                  EXECUTE format(
+                    'ALTER TABLE %I.%I ALTER COLUMN %I DROP IDENTITY IF EXISTS',
+                    column_record.table_schema, column_record.table_name, column_record.column_name);
+                  EXECUTE format(
+                    'ALTER TABLE %I.%I ALTER COLUMN %I DROP DEFAULT',
+                    column_record.table_schema, column_record.table_name, column_record.column_name);
+                  EXECUTE format(
+                    'ALTER TABLE %I.%I ALTER COLUMN %I TYPE UUID USING gen_random_uuid()',
+                    column_record.table_schema, column_record.table_name, column_record.column_name);
+
+                  SELECT EXISTS (
+                    SELECT 1
+                      FROM information_schema.table_constraints tc
+                      JOIN information_schema.key_column_usage kcu
+                        ON kcu.constraint_schema = tc.constraint_schema
+                       AND kcu.constraint_name = tc.constraint_name
+                       AND kcu.table_schema = tc.table_schema
+                       AND kcu.table_name = tc.table_name
+                     WHERE tc.constraint_type = 'PRIMARY KEY'
+                       AND tc.table_schema = column_record.table_schema
+                       AND tc.table_name = column_record.table_name
+                       AND kcu.column_name = column_record.column_name
+                  ) INTO is_primary_key;
+
+                  IF is_primary_key THEN
+                    EXECUTE format(
+                      'ALTER TABLE %I.%I ALTER COLUMN %I SET DEFAULT gen_random_uuid()',
+                      column_record.table_schema, column_record.table_name, column_record.column_name);
+                  END IF;
+                END LOOP;
+              END $$;
+
+              ANALYZE;
+      rollback:
+        - sql:
+            sql: SELECT 1;
