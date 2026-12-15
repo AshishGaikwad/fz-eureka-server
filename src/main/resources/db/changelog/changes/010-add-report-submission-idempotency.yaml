@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 010-add-report-submission-idempotency
+      author: fz-team
+      comment: Add idempotency support for report-and-block submissions.
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE IF EXISTS "user".user_reports
+                ADD COLUMN IF NOT EXISTS client_submission_id VARCHAR(96);
+
+              CREATE UNIQUE INDEX IF NOT EXISTS uk_user_reports_submission
+                ON "user".user_reports (reporter_user_id, client_submission_id)
+                WHERE client_submission_id IS NOT NULL;
+      rollback:
+        - sql:
+            sql: |
+              DROP INDEX IF EXISTS "user".uk_user_reports_submission;
+              ALTER TABLE IF EXISTS "user".user_reports
+                DROP COLUMN IF EXISTS client_submission_id;
