@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: 011-create-professions
+      author: fz-team
+      comment: Create the backend-managed profession catalog.
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE IF NOT EXISTS "user".professions (
+                id UUID PRIMARY KEY,
+                name VARCHAR(120) NOT NULL UNIQUE,
+                normalized_name VARCHAR(120) NOT NULL UNIQUE,
+                active BOOLEAN NOT NULL DEFAULT TRUE,
+                sort_order INTEGER NOT NULL DEFAULT 0
+              );
+
+              INSERT INTO "user".professions (id, name, normalized_name, sort_order)
+              SELECT gen_random_uuid(), value, lower(value), row_number() OVER ()
+              FROM (VALUES
+                ('Student'), ('Software Engineer'), ('Mobile Developer'), ('Frontend Developer'),
+                ('Backend Developer'), ('Full Stack Developer'), ('Web Developer'), ('Product Manager'),
+                ('Product Designer'), ('UI Designer'), ('UX Designer'), ('Graphic Designer'),
+                ('Data Analyst'), ('Data Scientist'), ('Machine Learning Engineer'), ('DevOps Engineer'),
+                ('QA Engineer'), ('Cybersecurity Analyst'), ('Cloud Architect'), ('Systems Engineer'),
+                ('Network Engineer'), ('Doctor'), ('Nurse'), ('Dentist'), ('Pharmacist'),
+                ('Therapist'), ('Psychologist'), ('Teacher'), ('Professor'), ('Researcher'),
+                ('Lawyer'), ('Accountant'), ('Financial Analyst'), ('Investment Banker'), ('Trader'),
+                ('Entrepreneur'), ('Founder'), ('Business Analyst'), ('Project Manager'), ('Sales Executive'),
+                ('Marketing Manager'), ('Content Writer'), ('Journalist'), ('Photographer'), ('Videographer'),
+                ('Artist'), ('Singer'), ('Dancer'), ('Actor'), ('Model'), ('Music Producer'),
+                ('DJ'), ('Instrumentalist'), ('Composer'), ('Writer'), ('Author'), ('Chef'),
+                ('Baker'), ('Architect'), ('Civil Engineer'), ('Mechanical Engineer'), ('Electrical Engineer'),
+                ('Hotel Manager'), ('Event Planner'), ('Fitness Trainer'), ('Yoga Instructor'),
+                ('Consultant'), ('HR Manager'), ('Recruiter'), ('Operations Manager'), ('Real Estate Agent'),
+                ('Pilot'), ('Freelancer'), ('Influencer'), ('Content Creator'), ('Social Media Manager'),
+                ('Government Employee'), ('Police Officer'), ('Army Officer'),
+                ('Shop Owner'), ('Business Owner'), ('Fashion Designer'), ('Makeup Artist'),
+                ('Interior Designer'), ('Interior Decorator'), ('Nutritionist'), ('Sports Coach'),
+                ('Athlete'), ('Professional Gamer'), ('Streamer'), ('Barber'),
+                ('Other')
+              ) AS seed(value)
+              WHERE NOT EXISTS (
+                SELECT 1 FROM "user".professions existing
+                WHERE existing.normalized_name = lower(seed.value)
+              );
+      rollback:
+        - sql:
+            sql: DROP TABLE IF EXISTS "user".professions;

@@ -19,3 +19,5 @@ databaseChangeLog:
       file: db/changelog/changes/009-migrate-all-ids-to-uuid.yaml
   - include:
       file: db/changelog/changes/010-add-report-submission-idempotency.yaml
+  - include:
+      file: db/changelog/changes/011-create-professions.yaml
