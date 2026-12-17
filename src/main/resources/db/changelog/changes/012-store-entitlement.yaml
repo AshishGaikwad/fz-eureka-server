@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: 012-store-entitlement
+      author: fz-team
+      changes:
+        - sql:
+            sql: ALTER TABLE "user".users ADD COLUMN store_expiry TIMESTAMPTZ;
