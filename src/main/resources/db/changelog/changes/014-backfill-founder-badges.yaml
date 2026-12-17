@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 014-backfill-founder-badges
+      author: codex
+      changes:
+        - sql:
+            sql: |
+              WITH ranked_users AS (
+                SELECT id, ROW_NUMBER() OVER (ORDER BY created_at NULLS LAST, id) AS position
+                FROM "user".users
+                WHERE deleted = false
+              )
+              INSERT INTO "user".user_badges
+                (id, user_id, badge_id, badge_key, category, progress_value, earned_at, celebrated_at, created_at, updated_at)
+              SELECT gen_random_uuid(), id, 'first-100-users', 'first-100-users', 'Founder Series', position,
+                     COALESCE((SELECT created_at FROM "user".users u WHERE u.id = ranked_users.id), CURRENT_TIMESTAMP),
+                     NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+              FROM ranked_users
+              WHERE position <= 100
+              ON CONFLICT (user_id, badge_key) DO NOTHING;
+
+              WITH ranked_users AS (
+                SELECT id, ROW_NUMBER() OVER (ORDER BY created_at NULLS LAST, id) AS position
+                FROM "user".users
+                WHERE deleted = false
+              )
+              INSERT INTO "user".user_badges
+                (id, user_id, badge_id, badge_key, category, progress_value, earned_at, celebrated_at, created_at, updated_at)
+              SELECT gen_random_uuid(), id, 'first-1000-users', 'first-1000-users', 'Founder Series', position,
+                     COALESCE((SELECT created_at FROM "user".users u WHERE u.id = ranked_users.id), CURRENT_TIMESTAMP),
+                     NULL, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+              FROM ranked_users
+              WHERE position <= 1000
+              ON CONFLICT (user_id, badge_key) DO NOTHING;

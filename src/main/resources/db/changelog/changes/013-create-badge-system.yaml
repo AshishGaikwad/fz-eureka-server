@@ -1,0 +1,74 @@
+databaseChangeLog:
+  - changeSet:
+      id: 013-create-badge-system
+      author: codex
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE IF NOT EXISTS "user".badges (
+                badge_key VARCHAR(80) PRIMARY KEY,
+                category VARCHAR(80) NOT NULL,
+                title VARCHAR(120) NOT NULL,
+                icon VARCHAR(80) NOT NULL,
+                icon_set VARCHAR(16) NOT NULL,
+                tier VARCHAR(24) NOT NULL,
+                rarity VARCHAR(32),
+                description VARCHAR(512)
+              );
+              CREATE TABLE IF NOT EXISTS "user".user_badges (
+                id UUID PRIMARY KEY,
+                user_id UUID NOT NULL REFERENCES "user".users(id),
+                badge_id VARCHAR(80) NOT NULL,
+                badge_key VARCHAR(80) NOT NULL REFERENCES "user".badges(badge_key),
+                category VARCHAR(80) NOT NULL,
+                progress_value INTEGER NOT NULL DEFAULT 0,
+                earned_at TIMESTAMP NOT NULL,
+                celebrated_at TIMESTAMP NULL,
+                created_by VARCHAR(255),
+                created_at TIMESTAMP,
+                updated_by VARCHAR(255),
+                updated_at TIMESTAMP,
+                CONSTRAINT uk_user_badges_user_key UNIQUE (user_id, badge_key)
+              );
+              ALTER TABLE "user".user_badges ADD COLUMN IF NOT EXISTS badge_key VARCHAR(80);
+              ALTER TABLE "user".user_badges ADD COLUMN IF NOT EXISTS celebrated_at TIMESTAMP NULL;
+              CREATE INDEX IF NOT EXISTS ix_user_badges_pending ON "user".user_badges(user_id, celebrated_at);
+              CREATE UNIQUE INDEX IF NOT EXISTS uk_user_badges_user_key ON "user".user_badges(user_id, badge_key);
+              INSERT INTO "user".badges (badge_key, category, title, icon, icon_set, tier, rarity, description) VALUES
+                ('first-100-users','Founder Series','First 100 Users','groups','material','gold','Founder','One of the first 100 people to join Frenzo.'),
+                ('first-1000-users','Founder Series','First 1000 Users','military-tech','material','platinum','Founder','One of the first 1000 people to join Frenzo.'),
+                ('beta-tester','Founder Series','Beta Tester','science','material','sapphire','Rare','Helped shape Frenzo during beta.'),
+                ('launch-day-user','Founder Series','Launch Day User','rocket-launch','material','diamond','Epic','Joined Frenzo on launch day.'),
+                ('first-connection','Connection Series','First Connection','favorite','material','bronze',NULL,'Created a first connection.'),
+                ('10-connections','Connection Series','10 Connections','hub','material','silver',NULL,'Created 10 connections.'),
+                ('25-connections','Connection Series','25 Connections','scatter-plot','material','sapphire',NULL,'Created 25 connections.'),
+                ('50-connections','Connection Series','50 Connections','diversity-1','material','silver',NULL,'Created 50 connections.'),
+                ('100-connections','Connection Series','100 Connections','workspace-premium','material','gold',NULL,'Created 100 connections.'),
+                ('250-connections','Connection Series','250 Connections','auto-awesome','material','sapphire',NULL,'Created 250 connections.'),
+                ('500-connections','Connection Series','500 Connections','emoji-events','material','emerald',NULL,'Created 500 connections.'),
+                ('social-legend','Connection Series','Social Legend','crown','ion','diamond','Legendary','Created 1000 connections.'),
+                ('first-conversation','Chat Series','First Conversation','chatbubble-ellipses','ion','bronze',NULL,'Started a first conversation.'),
+                ('conversation-starter','Chat Series','Conversation Starter','flash','ion','silver',NULL,'Started 5 conversations.'),
+                ('talkative','Chat Series','Talkative','forum','material','sapphire',NULL,'Started 25 conversations.'),
+                ('chat-master','Chat Series','Chat Master','mark-chat-unread','material','diamond',NULL,'Started 100 conversations.'),
+                ('7-day-streak','Chat Series','7-Day Streak','local-fire-department','material','bronze',NULL,'Maintained a 7-day chat streak.'),
+                ('30-day-streak','Chat Series','30-Day Streak','whatshot','material','gold',NULL,'Maintained a 30-day chat streak.'),
+                ('100-day-streak','Chat Series','100-Day Streak','local-fire-department','material','diamond','Epic','Maintained a 100-day chat streak.'),
+                ('verified-profile','Trust Series','Verified Profile','verified','material','sapphire',NULL,'Completed profile verification.'),
+                ('selfie-verified','Trust Series','Selfie Verified','camera','ion','emerald',NULL,'Completed selfie verification.'),
+                ('id-verified','Trust Series','ID Verified','badge','material','platinum',NULL,'Completed ID verification.'),
+                ('trusted-member','Trust Series','Trusted Member','handshake','material','diamond',NULL,'Earned trusted member status.'),
+                ('premium-member','Premium Series','Premium Member','star','material','gold',NULL,'Confirmed an active premium membership.'),
+                ('premium-plus','Premium Series','Premium Plus','stars','material','platinum',NULL,'Confirmed Premium Plus membership.'),
+                ('lifetime-premium','Premium Series','Lifetime Premium','all-inclusive','material','diamond','Legendary','Confirmed lifetime premium membership.'),
+                ('social-butterfly','Personality Series','Social Butterfly','flutter-dash','material','emerald',NULL,'Assigned by explicit backend criteria.'),
+                ('ice-breaker','Personality Series','Ice Breaker','ac-unit','material','sapphire',NULL,'Assigned by explicit backend criteria.'),
+                ('good-listener','Personality Series','Good Listener','hearing','material','silver',NULL,'Assigned by explicit backend criteria.'),
+                ('quick-responder','Personality Series','Quick Responder','bolt','material','gold',NULL,'Assigned by explicit backend criteria.'),
+                ('mood-maker','Personality Series','Mood Maker','sentiment-very-satisfied','material','emerald',NULL,'Assigned by explicit backend criteria.'),
+                ('explorer','Personality Series','Explorer','explore','material','sapphire',NULL,'Assigned by explicit backend criteria.'),
+                ('frenzo-legend','Special Series','Frenzo Legend','workspace-premium','material','diamond','Legendary','Assigned by authorized backend or community logic.'),
+                ('community-hero','Special Series','Community Hero','volunteer-activism','material','emerald','Epic','Assigned by authorized backend or community logic.'),
+                ('top-profile','Special Series','Top Profile','person-pin','material','platinum','Rare','Assigned by authorized backend logic.'),
+                ('most-viewed-profile','Special Series','Most Viewed Profile','visibility','material','sapphire','Rare','Assigned by authorized backend logic.')
+              ON CONFLICT (badge_key) DO NOTHING;

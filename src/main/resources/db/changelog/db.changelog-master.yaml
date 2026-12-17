@@ -23,3 +23,7 @@ databaseChangeLog:
       file: db/changelog/changes/011-create-professions.yaml
   - include:
       file: db/changelog/changes/012-store-entitlement.yaml
+  - include:
+      file: db/changelog/changes/013-create-badge-system.yaml
+  - include:
+      file: db/changelog/changes/014-backfill-founder-badges.yaml
