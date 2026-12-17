@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 018-create-default-frenzo-referral-campaign
+      author: codex
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO "user".referral_campaigns
+                (id, campaign_name, college_name, campaign_type, subscription_price, commission_type, commission_value, starts_at, status, created_at, updated_at)
+              SELECT gen_random_uuid(), 'FZRF', NULL, 'USER_REFERRAL', NULL, 'NONE', 0, CURRENT_TIMESTAMP, 'ACTIVE', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+              WHERE NOT EXISTS (
+                SELECT 1 FROM "user".referral_campaigns WHERE campaign_name = 'FZRF'
+              );
+              UPDATE "user".referral_codes c
+              SET campaign_id = campaign.id, updated_at = CURRENT_TIMESTAMP
+              FROM "user".referral_campaigns campaign
+              WHERE campaign.campaign_name = 'FZRF'
+                AND c.owner_type = 'USER'
+                AND c.campaign_id IS NULL;

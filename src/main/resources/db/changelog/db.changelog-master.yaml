@@ -27,3 +27,11 @@ databaseChangeLog:
       file: db/changelog/changes/013-create-badge-system.yaml
   - include:
       file: db/changelog/changes/014-backfill-founder-badges.yaml
+  - include:
+      file: db/changelog/changes/015-create-referral-program.yaml
+  - include:
+      file: db/changelog/changes/016-backfill-user-referral-codes.yaml
+  - include:
+      file: db/changelog/changes/017-allow-personal-referral-codes.yaml
+  - include:
+      file: db/changelog/changes/018-create-default-frenzo-referral-campaign.yaml

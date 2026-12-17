@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+      id: 017-allow-personal-referral-codes
+      author: codex
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE IF EXISTS "user".referral_codes ALTER COLUMN campaign_id DROP NOT NULL;
+              ALTER TABLE IF EXISTS "user".referral_codes ALTER COLUMN subscription_price DROP NOT NULL;
+              ALTER TABLE IF EXISTS "user".referral_codes ALTER COLUMN owner_id DROP NOT NULL;

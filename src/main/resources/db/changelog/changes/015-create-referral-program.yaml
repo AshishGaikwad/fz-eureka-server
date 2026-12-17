@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: 015-create-referral-program
+      author: codex
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE IF NOT EXISTS "user".referral_campaigns (id UUID PRIMARY KEY, campaign_name VARCHAR(120) NOT NULL, college_name VARCHAR(160), campaign_type VARCHAR(40) NOT NULL DEFAULT 'USER_REFERRAL', subscription_price NUMERIC(10,2), commission_type VARCHAR(20) NOT NULL DEFAULT 'NONE', commission_value NUMERIC(8,4) NOT NULL DEFAULT 0, starts_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, ends_at TIMESTAMP, status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+              CREATE TABLE IF NOT EXISTS "user".referral_codes (id UUID PRIMARY KEY, code VARCHAR(80) UNIQUE NOT NULL, owner_type VARCHAR(20) NOT NULL DEFAULT 'USER', owner_id UUID, campaign_id UUID REFERENCES "user".referral_campaigns(id), subscription_price NUMERIC(10,2), commission_type VARCHAR(20) NOT NULL DEFAULT 'NONE', commission_value NUMERIC(8,4) NOT NULL DEFAULT 0, starts_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, expires_at TIMESTAMP, max_uses INTEGER, used_count INTEGER NOT NULL DEFAULT 0, is_active BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+              CREATE TABLE IF NOT EXISTS "user".referrals (id UUID PRIMARY KEY, referral_code_id UUID NOT NULL REFERENCES "user".referral_codes(id), campaign_id UUID REFERENCES "user".referral_campaigns(id), referrer_type VARCHAR(20) NOT NULL DEFAULT 'USER', referrer_id UUID NOT NULL, promoted_user_id UUID NOT NULL, status VARCHAR(30) NOT NULL DEFAULT 'REGISTERED', registered_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, first_payment_id VARCHAR(160), first_payment_amount NUMERIC(10,2), qualified_at TIMESTAMP, cancelled_at TIMESTAMP, cancelled_reason VARCHAR(255), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, UNIQUE(promoted_user_id));
+              CREATE TABLE IF NOT EXISTS "user".referral_premium_rewards (id UUID PRIMARY KEY, referral_id UUID UNIQUE NOT NULL REFERENCES "user".referrals(id), referrer_user_id UUID NOT NULL, promoted_user_id UUID NOT NULL, reward_days INTEGER NOT NULL DEFAULT 7, status VARCHAR(20) NOT NULL DEFAULT 'GRANTED', granted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+              CREATE INDEX IF NOT EXISTS idx_referral_codes_code_active ON "user".referral_codes(code, is_active);
+              CREATE INDEX IF NOT EXISTS idx_referrals_promoted_user ON "user".referrals(promoted_user_id);
