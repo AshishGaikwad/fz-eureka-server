@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 019-founder-premium
+      author: codex
+      comment: Snapshot the earliest accounts and grant 50 years of founder Premium.
+      changes:
+        - sql:
+            sql: |
+              ALTER TABLE "user".users ADD COLUMN founder_premium_expiry DATE;
+              WITH founders AS (
+                SELECT id FROM "user".users
+                WHERE created_at IS NOT NULL
+                ORDER BY created_at ASC, id ASC
+                LIMIT 1000
+              )
+              UPDATE "user".users u
+              SET founder_premium_expiry = (CURRENT_DATE + INTERVAL '50 years')::date,
+                  subscription_plan = 'PREMIUM',
+                  plan_expiry_date = GREATEST(COALESCE(u.plan_expiry_date, CURRENT_DATE),
+                                              (CURRENT_DATE + INTERVAL '50 years')::date)
+              FROM founders f WHERE u.id = f.id AND u.deleted = false;
