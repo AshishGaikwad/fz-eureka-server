@@ -4,7 +4,7 @@ spring:
   datasource:
     url: ${DB_URL:jdbc:postgresql://aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres?sslmode=require}
     username: ${DB_USERNAME:postgres.opfokeqxuymmpkubtesg}
-    password: Namrata1998$
+    password: ${DB_PASSWORD:?DB_PASSWORD must be set}
   sql:
     init:
       mode: never
