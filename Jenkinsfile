@@ -72,7 +72,7 @@ pipeline {
                     env.APP_NAME = appName && appName != "null" ? appName : imageName
                     env.IMAGE_NAME = imageName
                     env.IMAGE_TAG = imageTag
-                    env.CONTAINER_NAME = "${imageName}-${imageTag}"
+                    env.CONTAINER_NAME = "${imageName}:${imageTag}"
                     env.CONTAINER_PORT = containerPort
                     env.SPRING_PROFILE = profile
 
