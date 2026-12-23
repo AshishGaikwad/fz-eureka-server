@@ -76,8 +76,22 @@ pipeline {
                     if (!imageName || imageName == "null") {
                         imageName = sh(script: "sh ./gradlew --no-daemon -q printArtifactId", returnStdout: true).trim()
                     }
-                    if (!containerPort) {
+                    if (!containerPort || containerPort == 'null') {
                         containerPort = "7070"
+                    }
+                    // Spring placeholders are not shell expressions.
+                    if (containerPort == '${SERVER_PORT:7070}') {
+                        containerPort = '7070'
+                    }
+                    def portOverride = sh(
+                        script: '''set +x
+                            awk '/^SERVER_PORT=/ {port=substr($0,13)} END {print port}' /etc/fz/eureka.env
+                        ''',
+                        returnStdout: true
+                    ).trim()
+                    containerPort = portOverride ?: containerPort
+                    if (!(containerPort ==~ /[1-9][0-9]{0,4}/) || containerPort.toInteger() > 65535) {
+                        error 'SERVER_PORT must be a number between 1 and 65535'
                     }
 
                     env.APP_NAME = appName && appName != "null" ? appName : imageName
