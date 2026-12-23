@@ -100,7 +100,7 @@ pipeline {
             steps {
                 script {
                     def image = "${env.IMAGE_NAME}:${env.IMAGE_TAG}"
-                    sh "./gradlew --no-daemon clean jibDockerBuild --image=${image}"
+                    sh "chmod +x gradlew && ./gradlew --no-daemon clean jibDockerBuild --image=${image}"
                 }
             }
         }
