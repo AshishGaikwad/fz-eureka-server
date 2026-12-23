@@ -72,6 +72,7 @@ pipeline {
                     env.IMAGE_NAME = imageName
                     env.IMAGE_TAG = imageTag
                     env.CONTAINER_PORT = containerPort
+                    env.SPRING_PROFILE = profile
 
                     echo "✔ ENV_NAME: ${profile}"
                     echo "✔ APP_NAME: ${env.APP_NAME}"
@@ -98,7 +99,7 @@ pipeline {
                     docker rm ${IMAGE_NAME} || true
                     docker run -d --name ${IMAGE_NAME} \\
                         -p ${CONTAINER_PORT}:${CONTAINER_PORT} \\
-                        -e SPRING_PROFILES_ACTIVE=${params.ENV_NAME} \\
+                        -e SPRING_PROFILES_ACTIVE=${SPRING_PROFILE} \\
                         -e SERVER_PORT=${CONTAINER_PORT} \\
                         ${IMAGE_NAME}:${IMAGE_TAG}
                 """
