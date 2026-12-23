@@ -101,7 +101,7 @@ pipeline {
                     docker run -d --name ${IMAGE_NAME} \\
                         -p ${CONTAINER_PORT}:${CONTAINER_PORT} \\
                         --env-file /etc/fz/eureka.env \\
-                        -e SPRING_PROFILES_ACTIVE=${SPRING_PROFILE} \\
+                        -e SPRING_PROFILES_ACTIVE=$SPRING_PROFILE \\
                         -e SERVER_PORT=${CONTAINER_PORT} \\
                         ${IMAGE_NAME}:${IMAGE_TAG}
                 """
