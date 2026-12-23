@@ -5,6 +5,7 @@ pipeline {
             args '''
                 --user root
                 -v /var/run/docker.sock:/var/run/docker.sock
+                -v /etc/fz/eureka.env:/etc/fz/eureka.env:ro
             '''.stripIndent()
         }
     }
@@ -99,6 +100,7 @@ pipeline {
                     docker rm ${IMAGE_NAME} || true
                     docker run -d --name ${IMAGE_NAME} \\
                         -p ${CONTAINER_PORT}:${CONTAINER_PORT} \\
+                        --env-file /etc/fz/eureka.env \\
                         -e SPRING_PROFILES_ACTIVE=${SPRING_PROFILE} \\
                         -e SERVER_PORT=${CONTAINER_PORT} \\
                         ${IMAGE_NAME}:${IMAGE_TAG}
