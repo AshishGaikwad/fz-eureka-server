@@ -72,6 +72,7 @@ pipeline {
                     env.APP_NAME = appName && appName != "null" ? appName : imageName
                     env.IMAGE_NAME = imageName
                     env.IMAGE_TAG = imageTag
+                    env.CONTAINER_NAME = "${imageName}-${imageTag}"
                     env.CONTAINER_PORT = containerPort
                     env.SPRING_PROFILE = profile
 
@@ -96,14 +97,14 @@ pipeline {
         stage('Run Docker Container') {
             steps {
                 sh """
-                    docker stop ${IMAGE_NAME} || true
-                    docker rm ${IMAGE_NAME} || true
-                    docker run -d --name ${IMAGE_NAME} \\
-                        -p ${CONTAINER_PORT}:${CONTAINER_PORT} \\
+                    docker stop ${env.CONTAINER_NAME} || true
+                    docker rm ${env.CONTAINER_NAME} || true
+                    docker run -d --name ${env.CONTAINER_NAME} \\
+                        -p ${env.CONTAINER_PORT}:${env.CONTAINER_PORT} \\
                         --env-file /etc/fz/eureka.env \\
-                        -e SPRING_PROFILES_ACTIVE=$SPRING_PROFILE \\
-                        -e SERVER_PORT=${CONTAINER_PORT} \\
-                        ${IMAGE_NAME}:${IMAGE_TAG}
+                        -e SPRING_PROFILES_ACTIVE=${env.SPRING_PROFILE} \\
+                        -e SERVER_PORT=${env.CONTAINER_PORT} \\
+                        ${env.IMAGE_NAME}:${env.IMAGE_TAG}
                 """
             }
         }
