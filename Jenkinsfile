@@ -85,28 +85,36 @@ pipeline {
             }
         }
 
-        stage('Build Docker Image') {
+        stage('Build with Jib') {
             steps {
-                sh """
-                    docker build --tag ${IMAGE_NAME}:${IMAGE_TAG} .
-                """
+                script {
+                    def image = "${env.IMAGE_NAME}:${env.IMAGE_TAG}"
+                    sh "./gradlew --no-daemon clean jibDockerBuild --image=${image}"
+                }
             }
         }
 
 
         stage('Run Docker Container') {
             steps {
-                sh """
-                    if docker inspect ${env.CONTAINER_NAME} >/dev/null 2>&1; then
-                        docker rm -f ${env.CONTAINER_NAME}
-                    fi
-                    docker run -d --name ${env.CONTAINER_NAME} \\
-                        -p ${env.CONTAINER_PORT}:${env.CONTAINER_PORT} \\
+                script {
+                    def containerName = env.CONTAINER_NAME
+                    def containerPort = env.CONTAINER_PORT
+                    def springProfile = env.SPRING_PROFILE
+                    def image = "${env.IMAGE_NAME}:${env.IMAGE_TAG}"
+
+                    sh """
+                        if docker inspect ${containerName} >/dev/null 2>&1; then
+                            docker rm -f ${containerName}
+                        fi
+                        docker run -d --name ${containerName} \\
+                        -p ${containerPort}:${containerPort} \\
                         --env-file /etc/fz/eureka.env \\
-                        -e SPRING_PROFILES_ACTIVE=${env.SPRING_PROFILE} \\
-                        -e SERVER_PORT=${env.CONTAINER_PORT} \\
-                        ${env.IMAGE_NAME}:${env.IMAGE_TAG}
-                """
+                        -e SPRING_PROFILES_ACTIVE=${springProfile} \\
+                        -e SERVER_PORT=${containerPort} \\
+                        ${image}
+                    """
+                }
             }
         }
     }
