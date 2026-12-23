@@ -82,14 +82,13 @@ pipeline {
             }
         }
 
-        stage('Build with Jib') {
-		    steps {
-		        sh """
-		            sh ./gradlew --no-daemon clean jibDockerBuild \\
-		                --image=${IMAGE_NAME}:${IMAGE_TAG}
-		        """
-		    }
-		}
+        stage('Build Docker Image') {
+            steps {
+                sh """
+                    docker build --tag ${IMAGE_NAME}:${IMAGE_TAG} .
+                """
+            }
+        }
 
 
         stage('Run Docker Container') {
