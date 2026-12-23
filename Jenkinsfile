@@ -38,6 +38,17 @@ pipeline {
             }
         }
 
+        stage('Docker Permission Check') {
+            steps {
+                sh '''
+                    whoami
+                    id
+                    ls -l /var/run/docker.sock
+                    docker ps -a
+                '''
+            }
+        }
+
         stage('Extract Configuration') {
             steps {
                 script {
