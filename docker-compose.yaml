@@ -5,6 +5,8 @@ services:
       dockerfile: Dockerfile
     image: ${EUREKA_IMAGE:-fz-eureka-server:latest}
     container_name: fz-eureka-server
+    networks:
+      - fz-network
     init: true
     environment:
       APP_ENV: prod
@@ -33,3 +35,8 @@ services:
       - /tmp:rw,noexec,nosuid,size=64m
     mem_limit: ${MEMORY_LIMIT:-768m}
     cpus: ${CPU_LIMIT:-1.0}
+
+networks:
+  fz-network:
+    name: fz-network
+    external: true

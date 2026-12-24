@@ -129,10 +129,12 @@ pipeline {
                     def image = "${env.IMAGE_NAME}:${env.IMAGE_TAG}"
 
                     sh """
+                        docker network inspect fz-network >/dev/null 2>&1 || docker network create fz-network
                         if docker inspect ${containerName} >/dev/null 2>&1; then
                             docker rm -f ${containerName}
                         fi
                         docker run -d --name ${containerName} \\
+                        --network fz-network \\
                         -p ${containerPort}:${containerPort} \\
                         --env-file /etc/fz/eureka.env \\
                         -e SPRING_PROFILES_ACTIVE=${springProfile} \\
