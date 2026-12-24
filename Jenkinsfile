@@ -135,6 +135,7 @@ pipeline {
                         fi
                         docker run -d --name ${containerName} \\
                         --network fz-network \\
+                        --network-alias eureka \\
                         -p ${containerPort}:${containerPort} \\
                         --env-file /etc/fz/eureka.env \\
                         -e SPRING_PROFILES_ACTIVE=${springProfile} \\
