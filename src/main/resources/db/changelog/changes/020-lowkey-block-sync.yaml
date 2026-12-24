@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 020-lowkey-block-sync
+      author: codex
+      comment: Keep one pending Lowkey block cache refresh per directed user pair.
+      changes:
+        - sql:
+            sql: |
+              CREATE TABLE IF NOT EXISTS "user".lowkey_block_sync (
+                  actor UUID NOT NULL,
+                  peer UUID NOT NULL,
+                  change_id UUID NOT NULL,
+                  blocked BOOLEAN NOT NULL,
+                  attempts INTEGER NOT NULL DEFAULT 0,
+                  due_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                  PRIMARY KEY (actor, peer)
+              );
+              CREATE INDEX IF NOT EXISTS lowkey_block_sync_due
+                  ON "user".lowkey_block_sync (due_at);
