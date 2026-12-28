@@ -39,3 +39,7 @@ databaseChangeLog:
       file: db/changelog/changes/019-founder-premium.yaml
   - include:
       file: db/changelog/changes/020-lowkey-block-sync.yaml
+  - include:
+      file: db/changelog/changes/021-expand-professions.sql
+  - include:
+      file: db/changelog/changes/022-origin-story.sql
